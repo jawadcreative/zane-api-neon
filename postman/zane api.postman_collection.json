@@ -1,0 +1,110 @@
+{
+  "info": {
+    "_postman_id": "2c7b20ac-17cb-4245-b0c4-beced7abcb39",
+    "name": "zane api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58298501"
+  },
+  "item": [
+    {
+      "name": "Products",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/products",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"title\": \"Headphone\",\r\n  \"description\": \"Compact headphone\",\r\n  \"price\": 599.99,\r\n  \"discountPercentage\": 10,\r\n  \"rating\": 4.9,\r\n  \"stock\": 20,\r\n  \"thumbnail\": \"https://example.com/headphone.jpg\",\r\n  \"images\": [\r\n    \"https://example.com/headphone.jpg\",\r\n    \"https://example.com/headphone-side.jpg\"\r\n  ],\r\n  \"category\": {\r\n    \"name\": \"Accessoriesdele\",\r\n    \"slug\": \"accessories\"\r\n  }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/products",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/products/3",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "products",
+            "3"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"title\": \"Mechanical Keyboard Pro\",\r\n  \"description\": \"Compact mechanical keyboard with RGB backlit keys.\",\r\n  \"price\": 74.99,\r\n  \"discountPercentage\": 10,\r\n  \"rating\": 4.6,\r\n  \"stock\": 25\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/products/2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "products",
+            "2"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
