@@ -1,15 +1,51 @@
 import { prisma } from '../db.js'
 
-export const getAllProducts = async (req, res) => {
+export const getAllProducts = async (req, res, next) => {
     try {
-        const products = await prisma.product.findMany({
+        const { q, category, minPrice, maxPrice, sort, page = 1, limit = 12 } = req.query
+
+        const currentPage = Math.max(1, parseInt(page) || 1)
+        const currentLimit = Math.min(50, Math.max(1, parseInt(limit) || 12))
+
+        const where = {
+            AND: [
+                q ? {
+                    OR: [
+                        { title: { contains: q, mode: 'insensitive' } },
+                        { description: { contains: q, mode: 'insensitive' } }
+                    ]
+                } : {},
+                category ? { category: { slug: category } } : {},
+                minPrice ? { price: { gte: Number(minPrice) } } : {},
+                maxPrice ? { price: { lte: Number(maxPrice) } } : {}
+            ]
+        }
+
+        const orderBy =
+            sort === 'price_asc' ? { price: 'asc' } :
+                sort === 'price_desc' ? { price: 'desc' } :
+                    sort === 'rating' ? { rating: 'desc' } :
+                        { id: 'asc' }
+
+        const total = await prisma.product.count({ where })
+
+        const data = await prisma.product.findMany({
+            where,
+            orderBy,
+            skip: (currentPage - 1) * currentLimit,
+            take: currentLimit,
             include: { category: true }
         })
 
-        res.json(products)
+        res.json({
+            data,
+            page: currentPage,
+            limit: currentLimit,
+            total,
+            totalPages: Math.ceil(total / currentLimit)
+        })
     } catch (err) {
-        console.error(err)
-        res.status(500).json({ error: 'Database error' })
+        next(err)
     }
 }
 
@@ -83,5 +119,23 @@ export const updateProduct = async (req, res) => {
         }
         console.error(err)
         res.status(500).json({ error: 'Database error' })
+    }
+}
+
+export const getAllCategories = async (req, res, next) => {
+    try {
+        const categories = await prisma.category.findMany({
+            include: {
+                _count: {
+                    select: {
+                        products: true
+                    }
+                }
+            }
+        })
+
+        res.json(categories)
+    } catch (err) {
+        next(err)
     }
 }

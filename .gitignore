@@ -1,3 +1,11 @@
 node_modules
 .env
+.env.*
+!.env.example
 generated
+logs/
+*.log
+coverage/
+dist/
+.DS_Store
+Thumbs.db
