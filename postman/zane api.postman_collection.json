@@ -105,6 +105,64 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "Products - Filters & Pagination",
+      "description": "Filter and paginate products. q searches title/description; category expects a category slug; minPrice and maxPrice set price bounds. sort accepts price_asc, price_desc, or rating (highest rating first). page defaults to 1; limit defaults to 12 and is capped at 50.",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/products?q=&category=&minPrice=&maxPrice=&sort=&page=&limit=",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "",
+              "description": "Search product title and description."
+            },
+            {
+              "key": "category",
+              "value": "",
+              "description": "Filter by category slug."
+            },
+            {
+              "key": "minPrice",
+              "value": "",
+              "description": "Minimum product price."
+            },
+            {
+              "key": "maxPrice",
+              "value": "",
+              "description": "Maximum product price."
+            },
+            {
+              "key": "sort",
+              "value": "",
+              "description": "Allowed values: price_asc, price_desc, rating."
+            },
+            {
+              "key": "page",
+              "value": "",
+              "description": "Page number; defaults to 1."
+            },
+            {
+              "key": "limit",
+              "value": "",
+              "description": "Results per page; defaults to 12, max 50."
+            }
+          ]
+        }
+      },
+      "response": []
     }
   ]
 }
