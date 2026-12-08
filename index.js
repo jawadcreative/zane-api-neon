@@ -29,3 +29,5 @@ if (!process.env.VERCEL) {
         console.log(`Server is running on port ${port}`)
     })
 }
+
+export default app
