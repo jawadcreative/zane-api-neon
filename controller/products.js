@@ -6,25 +6,34 @@ export const getAllProducts = async (req, res, next) => {
 
         const currentPage = Math.max(1, parseInt(page) || 1)
         const currentLimit = Math.min(50, Math.max(1, parseInt(limit) || 12))
+        const search = typeof q === 'string' ? q.trim() : ''
+        const parsedMinPrice = Number(minPrice)
+        const parsedMaxPrice = Number(maxPrice)
+        const hasMinPrice = minPrice !== undefined && Number.isFinite(parsedMinPrice) && parsedMinPrice >= 0
+        const hasMaxPrice = maxPrice !== undefined && Number.isFinite(parsedMaxPrice) && parsedMaxPrice >= 0
+        const validSorts = new Set(['price_asc', 'price_desc', 'name_asc', 'name_desc', 'rating'])
+        const selectedSort = validSorts.has(sort) ? sort : ''
 
         const where = {
             AND: [
-                q ? {
+                search ? {
                     OR: [
-                        { title: { contains: q, mode: 'insensitive' } },
-                        { description: { contains: q, mode: 'insensitive' } }
+                        { title: { contains: search, mode: 'insensitive' } },
+                        { description: { contains: search, mode: 'insensitive' } }
                     ]
                 } : {},
                 category ? { category: { slug: category } } : {},
-                minPrice ? { price: { gte: Number(minPrice) } } : {},
-                maxPrice ? { price: { lte: Number(maxPrice) } } : {}
+                hasMinPrice ? { price: { gte: parsedMinPrice } } : {},
+                hasMaxPrice ? { price: { lte: parsedMaxPrice } } : {}
             ]
         }
 
         const orderBy =
-            sort === 'price_asc' ? { price: 'asc' } :
-                sort === 'price_desc' ? { price: 'desc' } :
-                    sort === 'rating' ? { rating: 'desc' } :
+            selectedSort === 'price_asc' ? { price: 'asc' } :
+                selectedSort === 'price_desc' ? { price: 'desc' } :
+                    selectedSort === 'name_asc' ? { title: 'asc' } :
+                    selectedSort === 'name_desc' ? { title: 'desc' } :
+                    selectedSort === 'rating' ? { rating: 'desc' } :
                         { id: 'asc' }
 
         const total = await prisma.product.count({ where })
@@ -44,6 +53,28 @@ export const getAllProducts = async (req, res, next) => {
             total,
             totalPages: Math.ceil(total / currentLimit)
         })
+    } catch (err) {
+        next(err)
+    }
+}
+
+export const getProductById = async (req, res, next) => {
+    const id = Number(req.params.id)
+    if (!Number.isInteger(id) || id < 1) {
+        return res.status(404).json({ error: 'Product not found' })
+    }
+
+    try {
+        const product = await prisma.product.findUnique({
+            where: { id },
+            include: { category: true }
+        })
+
+        if (!product) {
+            return res.status(404).json({ error: 'Product not found' })
+        }
+
+        res.json(product)
     } catch (err) {
         next(err)
     }
