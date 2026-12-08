@@ -23,6 +23,9 @@ app.use(notFound)
 app.use(errorHandler)
 
 const port = Number(process.env.PORT) || 3000
-app.listen(port, () => {
-    console.log(`Server is running on port ${port}`)
-})
+
+if (!process.env.VERCEL) {
+    app.listen(port, () => {
+        console.log(`Server is running on port ${port}`)
+    })
+}
