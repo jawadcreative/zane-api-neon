@@ -1,6 +1,8 @@
 import 'dotenv/config'
 import { PrismaNeon } from '@prisma/adapter-neon'
-import { PrismaClient } from './generated/prisma/client.ts'
+import pkg from '@prisma/client'
+
+const { PrismaClient } = pkg
 
 const connectionString = process.env.DATABASE_URL
 
