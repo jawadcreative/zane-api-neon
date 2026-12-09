@@ -15,7 +15,9 @@ const getAuthCookieOptions = () => {
 
 export const register = async (req, res, next) => {
     try {
-        const { name, email, password } = req.body
+        const { name: rawName, email: rawEmail, password } = req.body
+        const name = typeof rawName === 'string' ? rawName.trim() : ''
+        const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : ''
 
         if (!name || !email || !password) {
             return res.status(400).json({
@@ -74,7 +76,8 @@ export const register = async (req, res, next) => {
 
 export const login = async (req, res, next) => {
     try {
-        const { email, password } = req.body
+        const { email: rawEmail, password } = req.body
+        const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : ''
 
         if (!email || !password) {
             return res.status(400).json({
