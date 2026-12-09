@@ -6,15 +6,15 @@ import {
     getProductById,
     updateProduct,
     getAllCategories
-} from '../controller/products.js'
+} from '../controller/products.controller.js'
 
-const router = express.Router()
+const productRouter = express.Router()
 
-router.get('/products', getAllProducts)
-router.get('/products/:id', getProductById)
-router.get('/categories', getAllCategories)
-router.post('/products', createProduct)
-router.delete('/products/:id', deleteProduct)
-router.patch('/products/:id', updateProduct)
+productRouter.get('/products', getAllProducts)
+productRouter.get('/products/:id', getProductById)
+productRouter.get('/categories', getAllCategories)
+productRouter.post('/products', createProduct)
+productRouter.delete('/products/:id', deleteProduct)
+productRouter.patch('/products/:id', updateProduct)
 
-export default router
+export default productRouter
