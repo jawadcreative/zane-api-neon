@@ -1,12 +1,15 @@
 import { configDotenv } from 'dotenv';
 import express from 'express';
-import router from './routes/products.route.js';
+import productRouter from './routes/products.route.js';
 import cors from 'cors'
 import { notFound, errorHandler } from './middleware/errorHandler.js'
+import authRouter from './routes/auth.routes.js'
+import cookieParser from 'cookie-parser';
 
 configDotenv()
 const app = express()
 app.use(express.json())
+app.use(cookieParser())
 
 const allowedOrigins = [
     'http://localhost:3000',
@@ -17,7 +20,8 @@ app.use(cors({
     origin: allowedOrigins
 }))
 
-app.use('/api', router)
+app.use('/api', productRouter)
+app.use('/api/auth', authRouter)
 
 app.use(notFound)
 app.use(errorHandler)
