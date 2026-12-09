@@ -2,6 +2,17 @@ import { prisma } from '../db.js'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 
+const getAuthCookieOptions = () => {
+    const isProduction = process.env.NODE_ENV === 'production'
+
+    return {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? 'none' : 'lax',
+        path: '/'
+    }
+}
+
 export const register = async (req, res, next) => {
     try {
         const { name, email, password } = req.body
@@ -99,11 +110,8 @@ export const login = async (req, res, next) => {
         )
 
         res.cookie('token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
+            ...getAuthCookieOptions(),
             maxAge: 7 * 24 * 60 * 60 * 1000,
-            path: '/'
         })
 
         return res.json({
@@ -148,10 +156,7 @@ export const getMe = async (req, res, next) => {
 
 export const logout = (req, res) => {
     res.clearCookie('token', {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/'
+        ...getAuthCookieOptions()
     })
 
     res.json({
