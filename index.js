@@ -7,17 +7,31 @@ import authRouter from './routes/auth.routes.js'
 import cookieParser from 'cookie-parser';
 
 configDotenv()
+
+if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET must be set')
+}
+
 const app = express()
 app.use(express.json())
 app.use(cookieParser())
 
 const allowedOrigins = [
     'http://localhost:3000',
-    'https://zane-shop.vercel.app'
-]
+    'https://zane-shop.vercel.app',
+    process.env.FRONTEND_URL,
+].filter(Boolean)
 
 app.use(cors({
-    origin: allowedOrigins,
+    origin(origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true)
+            return
+        }
+        const error = new Error('Origin is not allowed by CORS')
+        error.statusCode = 403
+        callback(error)
+    },
     credentials: true
 }))
 
