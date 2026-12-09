@@ -17,7 +17,7 @@ const allowedOrigins = [
 ]
 
 app.use(cors({
-    origin: "https://zane-shop.vercel.app",
+    origin: allowedOrigins,
     credentials: true
 }))
 
