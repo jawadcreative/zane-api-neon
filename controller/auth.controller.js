@@ -2,20 +2,33 @@ import { prisma } from '../db.js'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 
-const getAuthCookieOptions = () => {
-    const isProduction = process.env.NODE_ENV === 'production'
+const isHttpsRequest = (req) => {
+    if (!req) {
+        return process.env.NODE_ENV === 'production'
+    }
+
+    const forwardedProto = req.headers?.['x-forwarded-proto']
+    const proto = Array.isArray(forwardedProto)
+        ? forwardedProto[0]
+        : forwardedProto?.split(',')[0]?.trim()
+
+    return Boolean(req.secure || proto === 'https')
+}
+
+const getAuthCookieOptions = (req) => {
+    const isSecure = isHttpsRequest(req)
 
     return {
         httpOnly: true,
-        secure: isProduction,
-        sameSite: isProduction ? 'none' : 'lax',
+        secure: isSecure,
+        sameSite: isSecure ? 'none' : 'lax',
         path: '/'
     }
 }
 
 export const register = async (req, res, next) => {
     try {
-        const { name: rawName, email: rawEmail, password } = req.body
+        const { name: rawName, email: rawEmail, password } = req.body || {}
         const name = typeof rawName === 'string' ? rawName.trim() : ''
         const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : ''
 
@@ -76,7 +89,7 @@ export const register = async (req, res, next) => {
 
 export const login = async (req, res, next) => {
     try {
-        const { email: rawEmail, password } = req.body
+        const { email: rawEmail, password } = req.body || {}
         const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : ''
 
         if (!email || !password) {
@@ -109,11 +122,11 @@ export const login = async (req, res, next) => {
         const token = jwt.sign(
             { id: user.id },
             process.env.JWT_SECRET,
-            { expiresIn: '7d' }
+            { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
         )
 
         res.cookie('token', token, {
-            ...getAuthCookieOptions(),
+            ...getAuthCookieOptions(req),
             maxAge: 7 * 24 * 60 * 60 * 1000,
         })
 
@@ -159,7 +172,7 @@ export const getMe = async (req, res, next) => {
 
 export const logout = (req, res) => {
     res.clearCookie('token', {
-        ...getAuthCookieOptions()
+        ...getAuthCookieOptions(req)
     })
 
     res.json({
