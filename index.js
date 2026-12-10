@@ -13,14 +13,18 @@ if (!process.env.JWT_SECRET) {
 }
 
 const app = express()
+app.set('trust proxy', 1)
 app.use(express.json())
 app.use(cookieParser())
 
 const allowedOrigins = [
     'http://localhost:3000',
+    'http://localhost:3001',
     'https://zane-shop.vercel.app',
     process.env.FRONTEND_URL,
-].filter(Boolean)
+]
+    .filter(Boolean)
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
 
 app.use(cors({
     origin(origin, callback) {
