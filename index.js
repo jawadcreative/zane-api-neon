@@ -5,6 +5,7 @@ import cors from 'cors'
 import { notFound, errorHandler } from './middleware/errorHandler.js'
 import authRouter from './routes/auth.routes.js'
 import cookieParser from 'cookie-parser';
+import orderRouter from './routes/orders.routes.js';
 
 configDotenv()
 
@@ -41,6 +42,7 @@ app.use(cors({
 
 app.use('/api', productRouter)
 app.use('/api/auth', authRouter)
+app.use('/api', orderRouter)
 
 app.use(notFound)
 app.use(errorHandler)
