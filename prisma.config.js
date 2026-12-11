@@ -5,7 +5,7 @@ export default defineConfig({
   schema: 'prisma/schema.prisma',
   datasource: {
     url: env('DIRECT_URL'),
-    shadowDatabaseUrl: env('SHADOW_DATABASE_URL')
+    // shadowDatabaseUrl: env('SHADOW_DATABASE_URL')
   },
   migrations: { seed: 'node prisma/seed.js' },
 })
