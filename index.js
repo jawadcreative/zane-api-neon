@@ -2,6 +2,7 @@ import { configDotenv } from 'dotenv';
 import express from 'express';
 import productRouter from './routes/products.route.js';
 import cors from 'cors'
+import helmet from 'helmet'
 import { notFound, errorHandler } from './middleware/errorHandler.js'
 import authRouter from './routes/auth.routes.js'
 import cookieParser from 'cookie-parser';
@@ -15,11 +16,11 @@ if (!process.env.JWT_SECRET) {
 
 const app = express()
 app.set('trust proxy', 1)
+app.use(helmet())
 app.use(express.json())
 app.use(cookieParser())
 
 const allowedOrigins = [
-    'http://localhost:3000',
     'http://localhost:3001',
     'https://zane-shop.vercel.app',
     process.env.FRONTEND_URL,
