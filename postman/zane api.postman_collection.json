@@ -7,6 +7,57 @@
   },
   "item": [
     {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alex Customer\",\n  \"email\": \"alex@example.com\",\n  \"password\": \"StrongPass123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex@example.com\",\n  \"password\": \"StrongPass123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "response": []
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me"
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/logout"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Products",
       "request": {
         "method": "GET",
@@ -27,13 +78,35 @@
       "response": []
     },
     {
+      "name": "Product by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/1"
+      },
+      "response": []
+    },
+    {
+      "name": "Categories",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/categories"
+      },
+      "response": []
+    },
+    {
       "name": "Create",
+      "description": "Admin only. Authenticate as an admin first or set adminToken.",
       "request": {
         "method": "POST",
-        "header": [],
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"title\": \"Headphone\",\r\n  \"description\": \"Compact headphone\",\r\n  \"price\": 599.99,\r\n  \"discountPercentage\": 10,\r\n  \"rating\": 4.9,\r\n  \"stock\": 20,\r\n  \"thumbnail\": \"https://example.com/headphone.jpg\",\r\n  \"images\": [\r\n    \"https://example.com/headphone.jpg\",\r\n    \"https://example.com/headphone-side.jpg\"\r\n  ],\r\n  \"category\": {\r\n    \"name\": \"Accessoriesdele\",\r\n    \"slug\": \"accessories\"\r\n  }\r\n}",
+          "raw": "{\r\n  \"title\": \"Headphone\",\r\n  \"description\": \"Compact headphone\",\r\n  \"price\": 599.99,\r\n  \"discountPercentage\": 10,\r\n  \"rating\": 4.9,\r\n  \"stock\": 20,\r\n  \"thumbnail\": \"https://example.com/headphone.jpg\",\r\n  \"images\": [\r\n    \"https://example.com/headphone.jpg\",\r\n    \"https://example.com/headphone-side.jpg\"\r\n  ],\r\n  \"category\": {\r\n    \"name\": \"Accessories\",\r\n    \"slug\": \"accessories\"\r\n  }\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -57,9 +130,12 @@
     },
     {
       "name": "Delete",
+      "description": "Admin only. Authenticate as an admin first or set adminToken.",
       "request": {
         "method": "DELETE",
-        "header": [],
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
         "url": {
           "raw": "http://localhost:3000/api/products/3",
           "protocol": "http",
@@ -78,12 +154,16 @@
     },
     {
       "name": "Update",
+      "description": "Admin only; PUT requires the complete product payload. Authenticate as an admin first or set adminToken.",
       "request": {
-        "method": "PATCH",
-        "header": [],
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"title\": \"Mechanical Keyboard Pro\",\r\n  \"description\": \"Compact mechanical keyboard with RGB backlit keys.\",\r\n  \"price\": 74.99,\r\n  \"discountPercentage\": 10,\r\n  \"rating\": 4.6,\r\n  \"stock\": 25\r\n}",
+          "raw": "{\n  \"title\": \"Mechanical Keyboard Pro\",\n  \"description\": \"Compact mechanical keyboard with RGB backlit keys.\",\n  \"price\": 74.99,\n  \"discountPercentage\": 10,\n  \"rating\": 4.6,\n  \"stock\": 25,\n  \"thumbnail\": \"https://example.com/keyboard.jpg\",\n  \"images\": [\"https://example.com/keyboard.jpg\"],\n  \"category\": { \"name\": \"Accessories\", \"slug\": \"accessories\" }\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -108,7 +188,7 @@
     },
     {
       "name": "Products - Filters & Pagination",
-      "description": "Filter and paginate products. q searches title/description; category expects a category slug; minPrice and maxPrice set price bounds. sort accepts price_asc, price_desc, or rating (highest rating first). page defaults to 1; limit defaults to 12 and is capped at 50.",
+      "description": "Filter and paginate products. q searches title/description; category expects a category slug; minPrice and maxPrice set price bounds. sort accepts price_asc, price_desc, name_asc, name_desc, or rating (highest rating first). page defaults to 1; limit defaults to 12 and is capped at 50.",
       "request": {
         "method": "GET",
         "header": [],
@@ -147,7 +227,7 @@
             {
               "key": "sort",
               "value": "",
-              "description": "Allowed values: price_asc, price_desc, rating."
+              "description": "Allowed values: price_asc, price_desc, name_asc, name_desc, rating."
             },
             {
               "key": "page",
@@ -163,6 +243,77 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    { \"productId\": 1, \"quantity\": 2 }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/orders"
+          },
+          "response": []
+        },
+        {
+          "name": "My orders",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/api/orders/mine"
+          },
+          "response": []
+        },
+        {
+          "name": "My order by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/api/orders/1"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "All orders",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/orders"
+          },
+          "response": []
+        },
+        {
+          "name": "Update order status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SHIPPED\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/admin/orders/1/status"
+          },
+          "response": []
+        }
+      ]
     },
     {
       "name": "Security",
@@ -561,6 +712,14 @@
     {
       "key": "baseUrl",
       "value": "http://localhost:3000"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "userToken",
+      "value": ""
     },
     {
       "key": "securityUserToken",
