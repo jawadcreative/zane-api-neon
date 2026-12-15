@@ -163,6 +163,412 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "Security",
+      "description": "Negative and defensive API checks. Set the collection variables securityUserToken to a valid non-admin user's JWT and securityOtherUserOrderId to an order owned by a different user. Run this folder sequentially. The rate-limit request sends five invalid login attempts before its sixth request; run it against a fresh 15-minute rate-limit window.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().unset(pm.request.url.toString(), 'token', function (error) {",
+              "    if (error) {",
+              "        throw error;",
+              "    }",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const expectedStatuses = {",
+              "    'Protected profile without a cookie': 401,",
+              "    'Protected profile with an invalid token': 401,",
+              "    'Register rejects an invalid body': 400,",
+              "    'Login rejects an invalid body': 400,",
+              "    'Logout without a session remains safe': 200,",
+              "    'List my orders without a cookie': 401,",
+              "    'Non-admin cannot list all orders': 403,",
+              "    'Non-admin cannot update order status': 403,",
+              "    \"Cannot read another user's order\": 404,",
+              "    'Reject invalid order body': 400,",
+              "    'List categories without authentication': 200,",
+              "    'Reject unsupported product sort': 400,",
+              "    'Reject malformed product ID': 400,",
+              "    'Non-admin cannot create a product': 403,",
+              "    'Non-admin cannot update a product': 403,",
+              "    'Non-admin cannot delete a product': 403,",
+              "    'Search treats SQL-looking text as ordinary input': 200,",
+              "    'Rate limit hit': 429",
+              "};",
+              "const expectedStatus = expectedStatuses[pm.info.requestName];",
+              "pm.test('Expected status for ' + pm.info.requestName + ' is ' + expectedStatus, function () {",
+              "    pm.expect(expectedStatus, 'request must have an expected status').to.be.a('number');",
+              "    pm.response.to.have.status(expectedStatus);",
+              "});",
+              "if (pm.info.requestName === 'Search treats SQL-looking text as ordinary input') {",
+              "    pm.test('SQL-looking search response is JSON', function () {",
+              "        pm.response.to.be.json;",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Protected profile without a cookie",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me"
+          },
+          "response": []
+        },
+        {
+          "name": "Protected profile with an invalid token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid.token.value"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/me"
+          },
+          "response": []
+        },
+        {
+          "name": "Register rejects an invalid body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"\",\"email\":\"not-an-email\",\"password\":\"short\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          },
+          "response": []
+        },
+        {
+          "name": "Login rejects an invalid body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"not-an-email\",\"password\":\"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "response": []
+        },
+        {
+          "name": "Logout without a session remains safe",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/logout"
+          },
+          "response": []
+        },
+        {
+          "name": "List my orders without a cookie",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/orders/mine"
+          },
+          "response": []
+        },
+        {
+          "name": "Non-admin cannot list all orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{securityUserToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/orders"
+          },
+          "response": []
+        },
+        {
+          "name": "Non-admin cannot update order status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{securityUserToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"INVALID\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/admin/orders/1/status"
+          },
+          "response": []
+        },
+        {
+          "name": "Cannot read another user's order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{securityUserToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/{{securityOtherUserOrderId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Reject invalid order body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{securityUserToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"items\":[]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/orders"
+          },
+          "response": []
+        },
+        {
+          "name": "List categories without authentication",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/categories"
+          },
+          "response": []
+        },
+        {
+          "name": "Reject unsupported product sort",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products?sort=not-a-sort-option"
+          },
+          "response": []
+        },
+        {
+          "name": "Non-admin cannot create a product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{securityUserToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/products"
+          },
+          "response": []
+        },
+        {
+          "name": "Non-admin cannot update a product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{securityUserToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/products/1"
+          },
+          "response": []
+        },
+        {
+          "name": "Non-admin cannot delete a product",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{securityUserToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/products/1"
+          },
+          "response": []
+        },
+        {
+          "name": "Reject malformed product ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products/not-a-number"
+          },
+          "response": []
+        },
+        {
+          "name": "Search treats SQL-looking text as ordinary input",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products?q=%27%20OR%201%3D1%20--"
+          },
+          "response": []
+        },
+        {
+          "name": "Rate limit hit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"security-rate-limit@example.invalid\",\"password\":\"WrongPassword123!\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const url = pm.variables.replaceIn('{{baseUrl}}/api/auth/login');",
+                  "const body = JSON.stringify({",
+                  "    email: 'security-rate-limit@example.invalid',",
+                  "    password: 'WrongPassword123!'",
+                  "});",
+                  "let attempts = 0;",
+                  "function sendInvalidLogin() {",
+                  "    if (attempts >= 5) {",
+                  "        return;",
+                  "    }",
+                  "    attempts += 1;",
+                  "    pm.sendRequest({",
+                  "        url: url,",
+                  "        method: 'POST',",
+                  "        header: { 'Content-Type': 'application/json' },",
+                  "        body: { mode: 'raw', raw: body }",
+                  "    }, function (error, response) {",
+                  "        if (error) {",
+                  "            throw error;",
+                  "        }",
+                  "        if (response.code !== 401 && response.code !== 429) {",
+                  "            throw new Error('Unexpected warm-up login status: ' + response.code);",
+                  "        }",
+                  "        sendInvalidLogin();",
+                  "    });",
+                  "}",
+                  "sendInvalidLogin();"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "securityUserToken",
+      "value": ""
+    },
+    {
+      "key": "securityOtherUserOrderId",
+      "value": ""
     }
   ]
 }
