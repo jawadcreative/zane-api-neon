@@ -1,6 +1,5 @@
 import { z } from 'zod'
 
-// "" or null -> treated as "not provided"
 const emptyToUndefined = (value) => (value === '' || value === null ? undefined : value)
 
 export const productBodySchema = z.object({
