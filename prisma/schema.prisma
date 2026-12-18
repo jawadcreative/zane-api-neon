@@ -53,13 +53,19 @@ enum OrderStatus {
 }
 
 model Order {
-    id        Int         @id @default(autoincrement())
-    userId    Int
-    user      User        @relation(fields: [userId], references: [id])
-    status    OrderStatus @default(PENDING)
-    total     Decimal     @db.Decimal(10, 2)
-    createdAt DateTime    @default(now())
-    items     OrderItem[]
+    id                 Int         @id @default(autoincrement())
+    userId             Int
+    user               User        @relation(fields: [userId], references: [id])
+    status             OrderStatus @default(PENDING)
+    total              Decimal     @db.Decimal(10, 2)
+    shippingName       String?
+    shippingPhone      String?
+    shippingAddress    String?
+    shippingCity       String?
+    shippingPostalCode String?
+    shippingCountry    String?
+    createdAt          DateTime    @default(now())
+    items              OrderItem[]
 
     @@index([userId])
 }

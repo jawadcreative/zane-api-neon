@@ -332,7 +332,7 @@ Errors: `400` malformed ID; `401` missing/invalid authentication; `403` not an a
 
 `POST /api/orders` — **Authentication required**
 
-Request body:
+Request body (checkout form and payment details are not sent to the API):
 
 ```json
 {
@@ -342,6 +342,9 @@ Request body:
 }
 ```
 
+Shipping and payment fields are checked in the storefront only. They are not sent to the API
+or stored. The storefront calls this endpoint after the simulated payment form is complete.
+It creates a `PAID` order; no real payment is processed.
 `items` must contain 1–50 entries. Each `productId` and `quantity` must be a positive integer;
 quantity is capped at 100. Repeated product IDs are combined. The server calculates prices
 from current product prices and discounts, and decrements inventory in the order transaction.
@@ -353,7 +356,7 @@ from current product prices and discounts, and decrements inventory in the order
   "order": {
     "id": 41,
     "userId": 12,
-    "status": "PENDING",
+    "status": "PAID",
     "total": "1079.98",
     "createdAt": "2026-12-15T10:00:00.000Z",
     "items": [
@@ -369,7 +372,7 @@ from current product prices and discounts, and decrements inventory in the order
 }
 ```
 
-Errors: `400` invalid/empty items; `401` missing/invalid authentication; `404` one or more
+Errors: `400` invalid shipping details or invalid/empty items; `401` missing/invalid authentication; `404` one or more
 products do not exist; `409` insufficient stock; `500` unexpected error.
 
 ### List my orders

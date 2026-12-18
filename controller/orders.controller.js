@@ -62,6 +62,7 @@ export const createOrder = async (req, res, next) => {
             return tx.order.create({
                 data: {
                     userId: req.user.id,
+                    status: 'PAID',
                     total: (totalPaisa / 100).toFixed(2),
                     items: { create: orderItems }
                 },

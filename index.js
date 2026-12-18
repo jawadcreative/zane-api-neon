@@ -21,7 +21,7 @@ app.use(express.json())
 app.use(cookieParser())
 
 const allowedOrigins = [
-    'http://localhost:3001',
+    'http://localhost:3000',
     'https://zane-shop.vercel.app',
     process.env.FRONTEND_URL,
 ]
@@ -48,7 +48,7 @@ app.use('/api', orderRouter)
 app.use(notFound)
 app.use(errorHandler)
 
-const port = Number(process.env.PORT) || 3000
+const port = Number(process.env.PORT) || 4000
 
 if (!process.env.VERCEL) {
     app.listen(port, () => {
