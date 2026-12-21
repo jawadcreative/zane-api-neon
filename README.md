@@ -79,20 +79,13 @@ This creates the admin account, or promotes an existing account with that email 
 
 ### Products
 
-The product seed copies products from **another running Zane API that already has data**. It won't work against your own local server while your database is empty.
-
-```bash
-API_URL="https://<deployed-zane-api>/api" npx prisma db seed
-```
-
-On Windows PowerShell:
+After applying the migrations (`npx prisma migrate deploy`), the product seed downloads products from DummyJSON, so it can populate a fresh database without another Zane API running.
 
 ```powershell
-$env:API_URL="https://<deployed-zane-api>/api"
 npx prisma db seed
 ```
 
-> **Warning:** this deletes the existing products in your database before inserting the new ones. Do not run it against production.
+> **Warning:** this seed is for a fresh database. It stops if products already exist, to avoid duplicates or deleting products that order history depends on. Do not run it against production.
 
 ## Scripts
 

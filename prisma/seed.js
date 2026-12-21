@@ -1,37 +1,56 @@
 import { prisma } from '../db.js'
 
+const DUMMYJSON_URL = 'https://dummyjson.com/products'
+const PAGE_SIZE = 100
+
+async function fetchProducts(skip) {
+  const response = await fetch(`${DUMMYJSON_URL}?limit=${PAGE_SIZE}&skip=${skip}`)
+  if (!response.ok) throw new Error(`DummyJSON fetch failed: ${response.status}`)
+
+  const payload = await response.json()
+  if (!Array.isArray(payload.products)) {
+    throw new Error('DummyJSON returned an invalid products response')
+  }
+  return payload
+}
+
 async function main() {
-  const apiUrl = [process.env.API_URL, process.env.NEXT_PUBLIC_API_URL]
-    .map((value) => value?.trim())
-    .find(Boolean)
-    ?.replace(/\/+$/, '')
-  if (!apiUrl) throw new Error('Set API_URL to the zane-api base URL before seeding')
-
-  const firstResponse = await fetch(`${apiUrl}/products?page=1&limit=50`)
-  if (!firstResponse.ok) throw new Error(`zane-api fetch failed: ${firstResponse.status}`)
-  const firstPage = await firstResponse.json()
+  const firstPage = await fetchProducts(0)
+  const total = Number.isInteger(firstPage.total) ? firstPage.total : firstPage.products.length
+  const limit = Number.isInteger(firstPage.limit) && firstPage.limit > 0
+    ? firstPage.limit
+    : PAGE_SIZE
   const remainingPages = await Promise.all(
-    Array.from({ length: Math.max(0, (firstPage.totalPages ?? 1) - 1) }, async (_, index) => {
-      const response = await fetch(`${apiUrl}/products?page=${index + 2}&limit=50`)
-      if (!response.ok) throw new Error(`zane-api fetch failed: ${response.status}`)
-      const payload = await response.json()
-      return payload.data ?? []
-    })
+    Array.from({ length: Math.ceil(total / limit) - 1 }, (_, index) =>
+      fetchProducts((index + 1) * limit)
+    )
   )
-  const products = [...(firstPage.data ?? []), ...remainingPages.flat()]
-  if (!products.length) throw new Error('zane-api returned no products; existing data was left untouched')
+  const products = [firstPage, ...remainingPages].flatMap((page) => page.products)
+  const preparedProducts = products.map((product) => {
+    if (typeof product.category !== 'string' || !product.category.trim()) {
+      throw new Error(`Product ${product.id} has no category`)
+    }
 
-  await prisma.product.deleteMany()
-
-  for (const p of products) {
-
-    const categorySlug = typeof p.category === 'string' ? p.category : p.category?.slug
-    if (!categorySlug) throw new Error(`Product ${p.id} has no category slug`)
-    const categoryName = (typeof p.category === 'string' ? p.category : p.category.name)
+    const categorySlug = product.category.trim()
+    const categoryName = categorySlug
       .split('-')
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ')
 
+    return { product, categorySlug, categoryName }
+  })
+  if (!preparedProducts.length) {
+    throw new Error('DummyJSON returned no products; existing data was left untouched')
+  }
+
+  const existingProducts = await prisma.product.count()
+  if (existingProducts > 0) {
+    throw new Error(
+      `Database already contains ${existingProducts} products; run this seed only against a fresh database`
+    )
+  }
+
+  for (const { product: p, categorySlug, categoryName } of preparedProducts) {
     await prisma.product.create({
       data: {
         title: p.title,
